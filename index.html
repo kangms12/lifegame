@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Game of Life - 강민서</title>
+    <style>
+        .cell {
+            display: inline-block;
+            border: 1px solid white;
+            background-color: lightgray;
+            width: 10px;
+            height: 10px;
+            margin: 0px 0px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #555;
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <button onclick="drawName();">intro</button>
+    <button onclick="clearWorld();">clear</button>
+    <button onclick="clearInterval(myInterval);">stop</button>
+    <button onclick="NextGeneration();">next</button>
+    <button onclick="myInterval = setInterval(NextGeneration, 300);">start</button>
+    <hr />
+
+    <div style='line-height:10px;'>
+        <script>
+            const sizeX = 60;
+            const sizeY = 20;
+            const arraySize = sizeX * sizeY;
+            const neighbor = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+
+            var curr = Array(arraySize).fill(0);
+            var next = Array(arraySize).fill(0);
+            var myInterval;
+
+            for (let i = 0; i < sizeY; i++) {
+                for (let j = 0; j < sizeX; j++) {
+                    let id = i * sizeX + j;
+                    document.write(`<div class="cell" id="${id}" onclick="Toggle(this, ${id});"></div>`);
+                }
+                document.write("<br/>");
+            }
+
+            function drawName() {
+                clearWorld();
+                const namePoints = [
+                    77, 78, 79, 139, 199, 81, 141, 201,142, 320, 379, 381,440,
+                    85, 86,87,145,147,205,206,207,89,149,209,326,386,387,388,389,
+                    153,213,272,274,215,156,216,276,336
+                ];
+
+                namePoints.forEach(pt => {
+                    let id = pt + (sizeX * 2);
+                    if (id < arraySize) {
+                        curr[id] = 1;
+                        document.getElementById(String(id)).style.backgroundColor = 'gray';
+                    }
+                });
+            }
+
+            function Toggle(element, id) {
+                if (curr[id] == 1) {
+                    curr[id] = 0;
+                    element.style.backgroundColor = 'lightgray';
+                } else {
+                    curr[id] = 1;
+                    element.style.backgroundColor = 'gray';
+                }
+            }
+
+            function nextState(id) {
+                const i = parseInt(id / sizeX);
+                const j = id % sizeX;
+                let count = 0;
+
+                for (let k = 0; k < 8; k++) {
+                    const ii = i + neighbor[k][0];
+                    const jj = j + neighbor[k][1];
+                    if (ii < 0 || ii >= sizeY || jj < 0 || jj >= sizeX) continue;
+                    if (curr[ii * sizeX + jj] == 1) count++;
+                }
+
+                if (curr[id] == 1 && (count == 2 || count == 3)) return 1;
+                if (curr[id] == 0 && count == 3) return 1;
+                return 0;
+            }
+
+            function NextGeneration() {
+                for (let id = 0; id < arraySize; id++) next[id] = nextState(id);
+                for (let id = 0; id < arraySize; id++) curr[id] = next[id];
+                drawWorld();
+            }
+
+            function drawWorld() {
+                for (let id = 0; id < arraySize; id++) {
+                    let element = document.getElementById(String(id));
+                    element.style.backgroundColor = (curr[id] == 1) ? "gray" : "lightgray";
+                }
+            }
+
+            function clearWorld() {
+                clearInterval(myInterval);
+                curr.fill(0);
+                drawWorld();
+            }
+        </script>
+    </div>
+
+    <hr />
+    <div class="footer">
+        제작자: 20253324 강민서
+    </div>
+</body>
+
+</html>
